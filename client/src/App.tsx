@@ -88,6 +88,7 @@ function Router() {
           <Route path={"/"} component={Home} />
           <Route path={"/tasks"} component={Tasks} />
           <Route path={"/qr-code"} component={QRCode} />
+          <Route path={"/qr"} component={QRCode} />
           <Route path={"/rewards"} component={Rewards} />
           <Route path={"/feed"} component={Feed} />
           <Route path={"/profile"} component={Profile} />

@@ -152,7 +152,7 @@ export default function Badges() {
             >
               {/* Lock/Unlock Icon */}
               <div className="absolute top-2 right-2">
-                {badge.unlocked ? (
+                {(badge as any).unlocked ? (
                   <Unlock className="w-4 h-4 text-white" />
                 ) : (
                   <Lock className="w-4 h-4 text-gray-400" />
@@ -161,26 +161,26 @@ export default function Badges() {
 
               {/* Badge Content */}
               <div className="text-center">
-                <div className="text-4xl mb-2">{badge.emoji}</div>
-                <h3 className="font-bold text-sm mb-1">{badge.name.split(" ")[1]}</h3>
+                <div className="text-4xl mb-2">{(badge as any).emoji}</div>
+                <h3 className="font-bold text-sm mb-1">{((badge as any).name || "").split(" ")[1]}</h3>
 
-                {!badge.unlocked && (
+                {!(badge as any).unlocked && (
                   <div className="mt-2">
                     <div className="text-xs mb-1">
-                      {badge.progress} / {badge.maxProgress}
+                      {(badge as any).progress || 0} / {(badge as any).maxProgress || 1}
                     </div>
                     <div className="bg-gray-300 rounded-full h-1 overflow-hidden">
                       <div
                         className="h-full bg-green-500 transition-all"
                         style={{
-                          width: `${(badge.progress / badge.maxProgress) * 100}%`,
+                          width: `${(((badge as any).progress || 0) / ((badge as any).maxProgress || 1)) * 100}%`,
                         }}
                       />
                     </div>
                   </div>
                 )}
 
-                {badge.unlocked && (
+                {(badge as any).unlocked && (
                   <div className="text-xs text-white/80 mt-2">
                     Kilit Açıldı ✓
                   </div>
@@ -204,37 +204,37 @@ export default function Badges() {
             initial={{ scale: 0.9 }}
             animate={{ scale: 1 }}
             onClick={e => e.stopPropagation()}
-            className={`bg-gradient-to-br ${selectedBadge.color} text-white rounded-2xl p-8 max-w-sm w-full shadow-2xl`}
+            className={`bg-gradient-to-br ${(selectedBadge as any).color || 'from-yellow-400 to-orange-500'} text-white rounded-2xl p-8 max-w-sm w-full shadow-2xl`}
           >
-            <div className="text-6xl mb-4 text-center">{selectedBadge.emoji}</div>
-            <h2 className="text-2xl font-bold mb-2">{selectedBadge.name}</h2>
-            <p className="text-white/90 mb-4">{selectedBadge.description}</p>
+            <div className="text-6xl mb-4 text-center">{(selectedBadge as any).emoji}</div>
+            <h2 className="text-2xl font-bold mb-2">{(selectedBadge as any).name}</h2>
+            <p className="text-white/90 mb-4">{(selectedBadge as any).description}</p>
 
-            {!selectedBadge.unlocked ? (
+            {!(selectedBadge as any).unlocked ? (
               <div className="bg-white/20 rounded-lg p-4 mb-4">
                 <p className="text-sm mb-2">İlerleme</p>
                 <div className="text-2xl font-bold mb-2">
-                  {selectedBadge.progress} / {selectedBadge.maxProgress}
+                  {(selectedBadge as any).progress || 0} / {(selectedBadge as any).maxProgress || 1}
                 </div>
                 <div className="bg-white/30 rounded-full h-3 overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{
-                      width: `${(selectedBadge.progress / selectedBadge.maxProgress) * 100}%`,
+                      width: `${(((selectedBadge as any).progress || 0) / ((selectedBadge as any).maxProgress || 1)) * 100}%`,
                     }}
                     transition={{ duration: 0.5 }}
                     className="h-full bg-white"
                   />
                 </div>
                 <p className="text-xs mt-2 text-white/80">
-                  {selectedBadge.maxProgress - selectedBadge.progress} daha gerekli
+                  {((selectedBadge as any).maxProgress || 1) - ((selectedBadge as any).progress || 0)} daha gerekli
                 </p>
               </div>
             ) : (
               <div className="bg-white/20 rounded-lg p-4 mb-4">
                 <p className="text-sm mb-2">Kilit Açılma Tarihi</p>
                 <p className="text-lg font-bold">
-                  {selectedBadge.unlockedAt?.toLocaleDateString("tr-TR")}
+                  {(selectedBadge as any).unlockedAt ? new Date((selectedBadge as any).unlockedAt).toLocaleDateString("tr-TR") : "Bilinmiyor"}
                 </p>
               </div>
             )}

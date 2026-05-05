@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShoppingBag, Leaf } from "lucide-react";
+import { ShoppingBag, Leaf, Loader2 } from "lucide-react";
+import { trpc } from "@/lib/trpc";
 
 const REWARDS = [
   {
@@ -85,7 +86,23 @@ const ETERNAL_SEEDS = [
 
 export default function Rewards() {
   const [selectedTab, setSelectedTab] = useState("rewards");
-  const [userCoins, setUserCoins] = useState(450);
+  
+  // Use available tRPC queries
+  const pointsQuery = trpc.points.getBalance.useQuery();
+  
+  const userCoins = pointsQuery.data?.ecoSyncCoins || 450;
+  const rewards = REWARDS; // Use mock data for now
+
+  const handleClaimReward = async (rewardId: number) => {
+    try {
+      // Claim reward logic - will be implemented when rewards router is available
+      console.log("Claiming reward:", rewardId);
+      // Invalidate points query to refresh
+      trpc.useUtils().points.getBalance.invalidate();
+    } catch (error) {
+      console.error("Failed to claim reward:", error);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-red-50 pb-20">
@@ -110,8 +127,12 @@ export default function Rewards() {
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-white/80 text-sm">Mevcut Coin Bakiyesi</p>
-              <p className="text-4xl font-bold">{userCoins}</p>
+              <p className="text-sm text-gray-600">Mevcut Bakiye</p>
+              {pointsQuery.isLoading ? (
+                <Loader2 className="w-8 h-8 animate-spin text-purple-700" />
+              ) : (
+                <p className="text-3xl font-bold text-purple-700">{userCoins} 🪙</p>
+              )}
             </div>
             <div className="text-6xl">🪙</div>
           </div>

@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Trophy, Medal, TrendingUp } from "lucide-react";
+import { Trophy, Medal, TrendingUp, Loader2 } from "lucide-react";
+import { trpc } from "@/lib/trpc";
 
 interface LeaderboardUser {
   rank: number;
@@ -120,6 +121,13 @@ export default function Leaderboard() {
   const [timeframe, setTimeframe] = useState<"weekly" | "monthly" | "yearly">(
     "weekly"
   );
+  
+  // Map timeframe to API format
+  const apiTimeframe = timeframe === "weekly" ? "weekly" : timeframe === "monthly" ? "monthly" : "all";
+  const leaderboardQuery = trpc.points.getLeaderboard.useQuery({
+    timeframe: apiTimeframe as any,
+    limit: 10,
+  });
 
   const getRankMedal = (rank: number) => {
     switch (rank) {
@@ -169,9 +177,21 @@ export default function Leaderboard() {
 
       {/* Content */}
       <div className="p-4 max-w-2xl mx-auto">
+        {/* Loading State */}
+        {leaderboardQuery.isLoading && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-center py-12"
+          >
+            <div className="text-4xl mb-4">⏳</div>
+            <p className="text-gray-600">Liderlik tablosu yükleniyor...</p>
+          </motion.div>
+        )}
+
         {/* Top 3 Highlight */}
         <div className="grid grid-cols-3 gap-4 mb-8">
-          {leaderboardData.slice(0, 3).map((user, idx) => (
+          {(leaderboardQuery.data || leaderboardData).slice(0, 3).map((user: any, idx: number) => (
             <motion.div
               key={user.id}
               initial={{ opacity: 0, y: 20 }}
@@ -195,14 +215,14 @@ export default function Leaderboard() {
 
         {/* Full Leaderboard */}
         <div className="space-y-2">
-          {leaderboardData.map((user, idx) => (
+          {(leaderboardQuery.data || leaderboardData).map((user: any, idx: number) => (
             <motion.div
               key={user.id}
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: idx * 0.02 }}
               className={`p-4 rounded-lg flex items-center gap-4 transition ${
-                user.isCurrentUser
+                (user as any).isCurrentUser || (user as any).isCurrent
                   ? "bg-gradient-to-r from-green-100 to-teal-100 border-2 border-green-500 shadow-lg"
                   : "bg-white border border-gray-200 hover:shadow-md"
               }`}
@@ -218,17 +238,17 @@ export default function Leaderboard() {
 
               {/* Avatar & Name */}
               <div className="flex-1 flex items-center gap-3">
-                <div className="text-4xl">{user.avatar}</div>
+                <div className="text-4xl">{(user as any).avatar || "👤"}</div>
                 <div>
                   <h3 className="font-bold text-gray-800">
-                    {user.name}
-                    {user.isCurrentUser && (
+                    {(user as any).name || "Kullanıcı"}
+                    {((user as any).isCurrentUser || (user as any).isCurrent) && (
                       <span className="ml-2 text-xs bg-green-500 text-white px-2 py-1 rounded-full">
                         Sen
                       </span>
                     )}
                   </h3>
-                  <p className="text-sm text-gray-600">Seviye {user.level}</p>
+                  <p className="text-sm text-gray-600">Seviye {(user as any).level || 0}</p>
                 </div>
               </div>
 
@@ -237,11 +257,11 @@ export default function Leaderboard() {
                 <div className="flex items-center gap-2 mb-1">
                   <TrendingUp className="w-4 h-4 text-green-600" />
                   <span className="font-bold text-gray-800">
-                    {user.points.toLocaleString()}
+                    {((user as any).points || 0).toLocaleString()}
                   </span>
                 </div>
                 <p className="text-sm text-gray-600">
-                  💰 {user.coins.toLocaleString()} Coin
+                  💰 {((user as any).coins || 0).toLocaleString()} Coin
                 </p>
               </div>
             </motion.div>

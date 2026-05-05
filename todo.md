@@ -258,3 +258,27 @@
 - [ ] Demo sayfasını anasayfadan link'le
 - [ ] Demo sayfası responsive tasarım
 - [ ] Demo sayfası performans optimizasyonu
+
+
+## Test Bulguları ve İyileştirmeler (5 Mayıs 2026)
+
+### Acil Sorunlar (Yayınlamadan Önce)
+- [ ] QR İndirim sayfası route'unu tanımla (/qr)
+- [ ] Mock data yerine gerçek tRPC queries bağla (Profil, Leaderboard, Feed, Badges)
+- [ ] Görev tamamlama fonksiyonalitesi test et
+- [ ] Fotoğraf yükleme ve AI doğrulama test et
+
+### Kısa Vadeli İyileştirmeler
+- [ ] Bildirim sistemi gerçek zamanlı çalışıp çalışmadığı kontrol et
+- [ ] Feed beğeni/yorum fonksiyonalitesi test et
+- [ ] Takip sistemi test et (takip et/takipten çık)
+- [ ] Ödül talep etme işlemi test et
+
+### Uzun Vadeli İyileştirmeler
+- [ ] WCAG erişilebilirlik uyumluluğu kontrol et
+- [ ] Meta tags ekle (title, description, keywords)
+- [ ] Sitemap.xml oluştur
+- [ ] Lighthouse audit yap
+- [ ] Penetrasyon testi yap
+- [ ] Performance profiling yap
+- [ ] SEO optimizasyonu yap

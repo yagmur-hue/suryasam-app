@@ -67,15 +67,15 @@ export default function Tasks() {
         taskId,
         imageUrl: undefined,
       });
-      setCompletedTasks([...completedTasks, taskId]);
+      // Invalidate tasks query to refresh the list
+      trpc.useUtils().tasks.list.invalidate();
     } catch (error) {
       console.error("Failed to complete task:", error);
     }
   };
 
-  const filteredTasks = SAMPLE_TASKS.filter(
-    (task) => task.category === selectedCategory
-  );
+  // Use real data from tRPC query, fallback to empty array if loading
+  const filteredTasks = tasksQuery.data || [];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-emerald-50 pb-20">
@@ -115,6 +115,18 @@ export default function Tasks() {
             </motion.button>
           ))}
         </motion.div>
+
+        {/* Loading State */}
+        {tasksQuery.isLoading && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-center py-12"
+          >
+            <div className="text-4xl mb-4">⏳</div>
+            <p className="text-gray-600">Görevler yükleniyor...</p>
+          </motion.div>
+        )}
 
         {/* Tasks Grid */}
         <motion.div
@@ -207,16 +219,16 @@ export default function Tasks() {
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={() => handleCompleteTask(task.id)}
-                      disabled={completedTasks.includes(task.id)}
+                      disabled={task.status === "completed" || task.status === "verified" || completeTaskMutation.isPending}
                       className={`flex-1 py-2 px-4 rounded-lg font-semibold transition-all ${
-                        completedTasks.includes(task.id)
+                        task.status === "completed" || task.status === "verified"
                           ? "bg-green-100 text-green-700 cursor-not-allowed"
                           : "bg-green-600 text-white hover:bg-green-700"
                       }`}
                     >
                       {completeTaskMutation.isPending ? (
                         <Loader2 className="w-4 h-4 animate-spin inline mr-2" />
-                      ) : completedTasks.includes(task.id) ? (
+                      ) : task.status === "completed" || task.status === "verified" ? (
                         "Tamamlandı ✓"
                       ) : (
                         "Tamamla"

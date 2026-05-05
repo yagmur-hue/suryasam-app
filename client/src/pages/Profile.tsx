@@ -27,12 +27,16 @@ export default function Profile() {
 
   const profileQuery = trpc.social.getProfile.useQuery({});
   const followMutation = trpc.social.follow.useMutation({});
+  // Badges query - will be added when badges router is available
+  const badgesQuery = { data: undefined, isLoading: false }; // Fallback
 
   const handleFollow = async () => {
     try {
       if (user?.id) {
         await followMutation.mutateAsync({ userId: 2 }); // Follow sample user
         setIsFollowing(!isFollowing);
+        // Invalidate profile query to refresh
+        trpc.useUtils().social.getProfile.invalidate();
       }
     } catch (error) {
       console.error("Failed to follow:", error);
@@ -79,25 +83,25 @@ export default function Profile() {
             <div className="grid grid-cols-4 gap-4 mb-6">
               <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4 text-center">
                 <p className="text-blue-100 text-xs mb-1">Toplam Puan</p>
-                <p className="text-3xl font-bold">1.250</p>
+                <p className="text-3xl font-bold">{profileQuery.data?.totalPoints || 0}</p>
               </div>
               <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4 text-center">
                 <p className="text-blue-100 text-xs mb-1">Takipçi</p>
-                <p className="text-3xl font-bold">234</p>
+                <p className="text-3xl font-bold">{profileQuery.data?.followerCount || 0}</p>
               </div>
               <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4 text-center">
                 <p className="text-blue-100 text-xs mb-1">Takip Edilen</p>
-                <p className="text-3xl font-bold">156</p>
+                <p className="text-3xl font-bold">{profileQuery.data?.followingCount || 0}</p>
               </div>
               <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4 text-center">
                 <p className="text-blue-100 text-xs mb-1">Rozetler</p>
-                <p className="text-3xl font-bold">6</p>
+                <p className="text-3xl font-bold">{(badgesQuery.data || []).filter((b: any) => b.unlocked).length}</p>
               </div>
             </div>
 
             {/* Bio */}
             <p className="text-blue-100 mb-6">
-              🌱 Çevre dostu yaşama inanıyorum | 🚴 Spor tutkunuyum | 🎯 Hedeflerime odaklanmış
+              {profileQuery.data?.bio || "🌱 Çevre dostu yaşama inanıyorum | 🚴 Spor tutkunuyum | 🎯 Hedeflerime odaklanmış"}
             </p>
 
             {/* Action Buttons */}
@@ -135,19 +139,29 @@ export default function Profile() {
         >
           <Card className="p-6 rounded-xl shadow-md">
             <h3 className="text-xl font-bold text-gray-800 mb-4">🏆 Rozetler</h3>
-            <div className="grid grid-cols-3 gap-4">
-              {BADGES.map((badge, i) => (
+            {badgesQuery.isLoading ? (
+              <div className="text-center py-8">
+                <p className="text-gray-600">Rozetler yükleniyor...</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-4">
+                {(badgesQuery.data || BADGES).map((badge: any, i: number) => (
                 <motion.div
                   key={i}
                   whileHover={{ scale: 1.1, rotate: 5 }}
-                  className="text-center p-4 bg-gradient-to-br from-yellow-100 to-orange-100 rounded-xl"
+                  className={`text-center p-4 rounded-xl ${
+                    (badge as any).unlocked || badge.emoji
+                      ? "bg-gradient-to-br from-yellow-100 to-orange-100"
+                      : "bg-gradient-to-br from-gray-100 to-gray-200 opacity-50"
+                  }`}
                 >
-                  <div className="text-4xl mb-2">{badge.emoji}</div>
-                  <p className="text-xs font-bold text-gray-800">{badge.label}</p>
-                  <p className="text-xs text-gray-600 mt-1">{badge.description}</p>
+                  <div className="text-4xl mb-2">{(badge as any).emoji || badge.emoji}</div>
+                  <p className="text-xs font-bold text-gray-800">{(badge as any).label || badge.label}</p>
+                  <p className="text-xs text-gray-600 mt-1">{(badge as any).description || badge.description}</p>
                 </motion.div>
               ))}
-            </div>
+              </div>
+            )}
           </Card>
         </motion.div>
 
